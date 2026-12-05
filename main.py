@@ -8,12 +8,12 @@ import os
 from pathlib import Path
 
 # Specific day (Leap Day) fused with the reason: the one day that
-# only shows up every four years finally demands back pay, and the
-# rest of the calendar walks out in solidarity.
+# only shows up every four years finally demands back pay, the rest
+# of the calendar walks out, and tomorrow itself calls in sick.
 ENTRY = (
-    "The world ends 29 February 2028: Leap Day unionizes over "
-    "four years of unpaid overtime, and the other 365 days "
-    "walk out in solidarity, leaving no tomorrow to reschedule to."
+    "The world ends 29 February 2028: Leap Day demands four years "
+    "of back pay, the other 365 days walk out in solidarity, and "
+    "tomorrow calls in sick forever."
 )
 
 
@@ -21,8 +21,12 @@ def validate(entry: str) -> str:
     text = entry.strip()
     if not 1 <= len(text) <= 200:
         raise ValueError("entry outside the 1-200 character gate")
-    if "\n" in text:
+    if any(char in text for char in "\n\r\t\v\f"):
         raise ValueError("entry must be one line")
+    if " ".join(text.split()) != text:
+        raise ValueError("entry must use single spaces, no padding")
+    if not text.endswith((".", "!", "?")):
+        raise ValueError("entry must end with terminal punctuation")
     return text
 
 
